@@ -59,7 +59,12 @@ export async function apiFetch(path, { method = 'GET', body, form = false, heade
         ...headers,
       },
       // a URLSearchParams body is sent as application/x-www-form-urlencoded
-      body: body ? (form ? new URLSearchParams(body) : JSON.stringify(body)) : undefined,
+      // (null/undefined fields are left out rather than sent as "null")
+      body: body
+        ? form
+          ? new URLSearchParams(Object.entries(body).filter(([, v]) => v != null))
+          : JSON.stringify(body)
+        : undefined,
     });
   } catch (networkErr) {
     // fetch() throws a plain TypeError for network failures (backend
@@ -86,13 +91,12 @@ export async function apiFetch(path, { method = 'GET', body, form = false, heade
 }
 
 export const apiGet = (path) => apiFetch(path, { method: 'GET' });
-export const apiPost = (path, body) => apiFetch(path, { method: 'POST', body });
-
-// Same, but as a plain form post (flat string fields only). Browsers send a
+// POSTs go as plain form posts (flat string fields only). Browsers send a
 // form post without a CORS preflight, and on Catalyst AppSail the platform
-// answers preflights itself, without CORS headers for origins missing from
-// its own Authorized Domains list. The IdP parses form bodies
-// (express.urlencoded in app.js).
-export const apiPostForm = (path, body) => apiFetch(path, { method: 'POST', body, form: true });
+// answers preflights itself, without CORS headers, so a JSON post from the
+// website would be blocked. The IdP parses form bodies (express.urlencoded
+// in app.js) and still adds CORS headers to the real response.
+export const apiPost = (path, body) => apiFetch(path, { method: 'POST', body, form: true });
+export const apiPostForm = apiPost;
 
 export { API_BASE_URL };
