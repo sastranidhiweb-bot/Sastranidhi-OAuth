@@ -182,7 +182,8 @@ export default function LaunchRegistrationPage() {
         const res = await apiPostForm('/auth/register/resend', { email: formData.email.trim() });
         return { cooldownSeconds: res.resendCooldownSeconds };
       } catch (err) {
-        if (err instanceof ApiError && err.status >= 500) {
+        // 5xx: the server failed to send it; 0: the server could not be reached
+        if (err instanceof ApiError && (err.status >= 500 || err.status === 0)) {
           setEmailCodeUnavailable(true);
           throw new Error(
             "We can't send verification codes right now. You can still register: just fill in the rest of the form and press Register."
