@@ -12,6 +12,7 @@ import { zohoCountries, zohoStates } from '../data/zohoPlaces.js';
 import { apiPostForm, ApiError } from '../services/api.js';
 import { sendPhoneCode, resetPhoneVerification, phoneVerificationConfigured } from '../services/phoneVerification.js';
 import '../styles/pages.css';
+import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
 // Zoho CRM Web-to-Lead form "Register for the launch" (supplied by the CRM
@@ -357,7 +358,7 @@ export default function LaunchRegistrationPage() {
     data.append('_captcha', 'false');
     data.append('_template', 'table');
     data.append('_replyto', formData.email);
-    fetch('https://formsubmit.co/ajax/noreply@sastranidhi.org', {
+    fetch(FORM_ENDPOINT, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: data,

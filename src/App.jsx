@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ModalProvider } from './context/ModalContext.jsx';
 import DonateModal from './components/Modals/DonateModal.jsx';
@@ -27,14 +27,22 @@ import LoginPage from './pages/LoginPage.jsx';
 import SignupWizard from './pages/SignupWizard.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
-import OAuthTestPage from './pages/OAuthTestPage.jsx';
 import ArticlesPage from './pages/content/ArticlesPage.jsx';
 import ArticlePage from './pages/content/ArticlePage.jsx';
 import { TopicsPage, TopicPage, VideosPage } from './pages/content/TopicsPages.jsx';
 
+// Dev-only PKCE harness. Loaded lazily behind import.meta.env.DEV so the
+// production build drops it entirely and /oauth-test is not on the live site.
+const OAuthTestPage = import.meta.env.DEV
+  ? lazy(() => import('./pages/OAuthTestPage.jsx'))
+  : null;
+
 // Routes drawn without the site header/footer (AuthLayout pages and the dev
 // OAuth harness).
-const AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password', '/oauth-test'];
+const AUTH_PATHS = [
+  '/login', '/signup', '/forgot-password', '/reset-password',
+  ...(import.meta.env.DEV ? ['/oauth-test'] : []),
+];
 
 // Page-level effects live inside the router so they can re-run whenever the
 // route changes, not only on the first load.
@@ -148,8 +156,13 @@ function AppRoutes() {
         <Route path="/signup" element={<SignupWizard />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        {/* Dev-only PKCE harness, previously routed in main.jsx */}
-        <Route path="/oauth-test" element={<OAuthTestPage />} />
+        {/* Dev-only PKCE harness; absent from production builds */}
+        {OAuthTestPage && (
+          <Route
+            path="/oauth-test"
+            element={<Suspense fallback={null}><OAuthTestPage /></Suspense>}
+          />
+        )}
         {/* Unknown paths fall back to the homepage, as before */}
         <Route path="*" element={<HomePage />} />
       </Routes>

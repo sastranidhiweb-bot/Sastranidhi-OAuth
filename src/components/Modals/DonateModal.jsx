@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useModal } from '../../context/ModalContext.jsx';
 import { PopupDecor, PopupEmblem, trackSpotlight } from '../LaunchPopup/PopupDecor.jsx';
+import { FORM_ENDPOINT } from '../../utils/formEndpoint.js';
 import '../../styles/donate-modal.css';
 
 // "Support Sastra Nidhi" popup, opened from the header, footer and donate
@@ -10,8 +11,6 @@ import '../../styles/donate-modal.css';
 // For now it sends the donation details to FormSubmit, with the field names
 // that inbox has always received; payment will move to Razorpay.
 // Rendered once, in App.jsx.
-
-const FORM_ENDPOINT = 'https://formsubmit.co/ajax/noreply@sastranidhi.org';
 
 // "Others" lets the donor write their own cause (sent as "Others: <their text>")
 const OTHER = 'Others';

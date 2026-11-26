@@ -7,6 +7,7 @@ import WhatsAppFloat from '../components/WhatsAppFloat.jsx';
 import { PageHero, TickList } from '../components/PageSections/PageSections.jsx';
 import { collaborationAreas, collaboratorTypes } from '../data/collaborateData.js';
 import '../styles/pages.css';
+import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
 const EMPTY_FORM = {
@@ -64,7 +65,7 @@ export default function CollaborateApplyPage() {
       data.append('_template', 'table');
       data.append('_replyto', formData.email);
 
-      const res = await fetch('https://formsubmit.co/ajax/noreply@sastranidhi.org', {
+      const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: data,

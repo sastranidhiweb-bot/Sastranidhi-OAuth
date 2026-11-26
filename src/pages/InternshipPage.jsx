@@ -5,6 +5,7 @@ import SiteBubbles from '../components/SiteBubbles.jsx';
 import WhatsAppFloat from '../components/WhatsAppFloat.jsx';
 import { PageHero, TickList } from '../components/PageSections/PageSections.jsx';
 import '../styles/pages.css';
+import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
 const YEARS = ['1st year', '2nd year', '3rd year', '4th year', 'Graduated', 'Other'];
@@ -68,7 +69,7 @@ export default function InternshipPage() {
       data.append('_template', 'table');
       data.append('_replyto', formData.email);
 
-      const res = await fetch('https://formsubmit.co/ajax/noreply@sastranidhi.org', {
+      const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: data,

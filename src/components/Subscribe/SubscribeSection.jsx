@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const FORM_ENDPOINT = 'https://formsubmit.co/ajax/noreply@sastranidhi.org';
+import { FORM_ENDPOINT } from '../../utils/formEndpoint.js';
 
 export default function SubscribeSection() {
   const [status, setStatus] = useState('');
