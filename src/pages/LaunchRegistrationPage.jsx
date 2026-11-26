@@ -169,6 +169,12 @@ export default function LaunchRegistrationPage() {
     };
   }, []);
 
+  // Set when the server cannot send the code email at all (a server-side
+  // fault, not a wrong address or a cooldown). Registration then goes ahead
+  // without email verification, marked as unverified for the team, rather
+  // than turning every participant away.
+  const [emailCodeUnavailable, setEmailCodeUnavailable] = useState(false);
+
   const emailCheck = useCodeVerification({
     codeLabel: 'email',
     send: async () => {
@@ -176,6 +182,12 @@ export default function LaunchRegistrationPage() {
         const res = await apiPostForm('/auth/register/resend', { email: formData.email.trim() });
         return { cooldownSeconds: res.resendCooldownSeconds };
       } catch (err) {
+        if (err instanceof ApiError && err.status >= 500) {
+          setEmailCodeUnavailable(true);
+          throw new Error(
+            "We can't send verification codes right now. You can still register: just fill in the rest of the form and press Register."
+          );
+        }
         throw friendlyApiError(err, 'We could not send the code right now. Please try again in a moment.');
       }
     },
@@ -312,7 +324,7 @@ export default function LaunchRegistrationPage() {
       return;
     }
 
-    if (!emailCheck.verified) {
+    if (!emailCheck.verified && !emailCodeUnavailable) {
       emailCheck.setError('Please verify your email address before registering.');
       document.getElementById('r-email').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -346,7 +358,7 @@ export default function LaunchRegistrationPage() {
     const data = new FormData();
     data.append('name', fullName);
     data.append('email', formData.email);
-    data.append('email_verified', 'Yes');
+    data.append('email_verified', emailCheck.verified ? 'Yes' : 'No (code email was unavailable)');
     data.append('phone_verified', phoneCheck.verified ? 'Yes' : 'No');
     data.append('country', country ? country.name : '');
     data.append('state_province', formData.state);
