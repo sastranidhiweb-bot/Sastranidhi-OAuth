@@ -16,6 +16,12 @@ import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
+// Email verification (the Verify button and 6-digit code) is switched off
+// for now: the login server cannot send the code emails. Registration goes
+// ahead without it and the team copy says the email was not checked. Set
+// back to true once code emails work again.
+const EMAIL_VERIFICATION_ON = false;
+
 // Zoho CRM Web-to-Lead form "Register for the launch" (supplied by the CRM
 // team). Each registration becomes a lead; Zoho workflows then tag it
 // "Registration Form", email the visitor, and create a follow-up task and call.
@@ -325,7 +331,7 @@ export default function LaunchRegistrationPage() {
       return;
     }
 
-    if (!emailCheck.verified && !emailCodeUnavailable) {
+    if (EMAIL_VERIFICATION_ON && !emailCheck.verified && !emailCodeUnavailable) {
       emailCheck.setError('Please verify your email address before registering.');
       document.getElementById('r-email').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -359,7 +365,10 @@ export default function LaunchRegistrationPage() {
     const data = new FormData();
     data.append('name', fullName);
     data.append('email', formData.email);
-    data.append('email_verified', emailCheck.verified ? 'Yes' : 'No (code email was unavailable)');
+    data.append(
+      'email_verified',
+      !EMAIL_VERIFICATION_ON ? 'Not checked (verification off)' : emailCheck.verified ? 'Yes' : 'No (code email was unavailable)'
+    );
     data.append('phone_verified', phoneCheck.verified ? 'Yes' : 'No');
     data.append('country', country ? country.name : '');
     data.append('state_province', formData.state);
@@ -512,7 +521,9 @@ export default function LaunchRegistrationPage() {
                     <label htmlFor="r-email">
                       Email address <i>*</i>
                     </label>
-                    <div className={`verify-field ${emailCheck.verified ? 'is-verified' : ''}`}>
+                    <div
+                      className={EMAIL_VERIFICATION_ON ? `verify-field ${emailCheck.verified ? 'is-verified' : ''}` : undefined}
+                    >
                       <input
                         id="r-email"
                         type="email"
@@ -525,9 +536,13 @@ export default function LaunchRegistrationPage() {
                         onChange={handleEmailChange}
                         required
                       />
-                      <VerifyButton v={emailCheck} onClick={sendIfValid('r-email', emailCheck)} />
+                      {EMAIL_VERIFICATION_ON && (
+                        <VerifyButton v={emailCheck} onClick={sendIfValid('r-email', emailCheck)} />
+                      )}
                     </div>
-                    <VerifyCodeBox v={emailCheck} id="r-email" sentTo={formData.email} via="email" />
+                    {EMAIL_VERIFICATION_ON && (
+                      <VerifyCodeBox v={emailCheck} id="r-email" sentTo={formData.email} via="email" />
+                    )}
                   </div>
                   <div className="field">
                     <label htmlFor="r-country">
