@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useModal } from '../../context/ModalContext.jsx';
 import { PopupDecor, PopupEmblem, trackSpotlight } from '../LaunchPopup/PopupDecor.jsx';
+import FormPrivacyNote from '../FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../../utils/formEndpoint.js';
 import '../../styles/donate-modal.css';
 
@@ -385,6 +386,8 @@ function DonateCard({ close }) {
                 {submitting ? 'Sending…' : amount ? `Donate ${formatINR(Number(amount))}` : 'Donate'}
               </span>
             </button>
+
+            <FormPrivacyNote />
 
             <p className="dm-assure">
               <svg viewBox="0 0 24 24" aria-hidden="true">

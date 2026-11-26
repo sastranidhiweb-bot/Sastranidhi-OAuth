@@ -1,0 +1,12 @@
+.form-privacy-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  opacity: 0.75;
+  text-align: center;
+}
+
+.form-privacy-note a {
+  color: inherit;
+  text-decoration: underline;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import FormPrivacyNote from '../FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../../utils/formEndpoint.js';
 
 export default function SubscribeSection() {
@@ -109,6 +110,7 @@ export default function SubscribeSection() {
                 By subscribing you agree to receive the Śāstra-cakṣu eMagazine by
                 email. Unsubscribe anytime.
               </p>
+              <FormPrivacyNote />
             </div>
           </div>
         </div>

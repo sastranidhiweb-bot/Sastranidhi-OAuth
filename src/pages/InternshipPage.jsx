@@ -5,6 +5,7 @@ import SiteBubbles from '../components/SiteBubbles.jsx';
 import WhatsAppFloat from '../components/WhatsAppFloat.jsx';
 import { PageHero, TickList } from '../components/PageSections/PageSections.jsx';
 import '../styles/pages.css';
+import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
@@ -289,6 +290,7 @@ export default function InternshipPage() {
                     </span>
                     <span className="btn-check">✓</span>
                   </button>
+                  <FormPrivacyNote />
                 </form>
               </div>
             </div>

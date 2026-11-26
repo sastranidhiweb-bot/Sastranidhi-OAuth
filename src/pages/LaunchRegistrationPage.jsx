@@ -12,6 +12,7 @@ import { zohoCountries, zohoStates } from '../data/zohoPlaces.js';
 import { apiPostForm, ApiError } from '../services/api.js';
 import { sendPhoneCode, resetPhoneVerification, phoneVerificationConfigured } from '../services/phoneVerification.js';
 import '../styles/pages.css';
+import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
@@ -680,6 +681,7 @@ export default function LaunchRegistrationPage() {
                     </span>
                     <span className="btn-check">✓</span>
                   </button>
+                  <FormPrivacyNote services="Zoho CRM and FormSubmit, third-party services" />
                   <p className="geo-credit">
                     Country and city lists from{' '}
                     <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">

@@ -3,6 +3,7 @@ import Header from '../components/Header/Header.jsx';
 import Footer from '../components/Footer/Footer.jsx';
 import '../styles/new-design.css';
 import '../styles/contact-page.css';
+import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 
 // Zoho CRM Web-to-Lead form (supplied by the CRM team). Field names and
 // hidden token values must match the form configured in Zoho CRM.
@@ -418,6 +419,7 @@ export default function ContactPage() {
                       </span>
                       <span className="btn-check">✓</span>
                     </button>
+                    <FormPrivacyNote services="Zoho CRM, a third-party service" />
                   </form>
                   <div className="form-note">
                     By contacting us, you agree that we may use your submitted details to respond to

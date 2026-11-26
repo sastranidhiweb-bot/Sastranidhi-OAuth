@@ -59,7 +59,8 @@ const sections = [
       'We share information only with the following categories of service providers, and only to the extent needed to run the site:',
       {
         list: [
-          'FormSubmit, which processes our contact and subscription forms and delivers them to our inbox.',
+          'FormSubmit, which processes our subscription, donation, internship, collaboration, support and registration forms and delivers them to our inbox.',
+          'Zoho CRM, which receives our contact and launch registration forms.',
           'Any hosting or infrastructure provider we use to serve the website.',
           'Authorities, if required by law.',
         ],

@@ -7,6 +7,7 @@ import WhatsAppFloat from '../components/WhatsAppFloat.jsx';
 import { PageHero, TickList } from '../components/PageSections/PageSections.jsx';
 import { supportWays } from '../data/supportData.js';
 import '../styles/pages.css';
+import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
@@ -295,6 +296,7 @@ export default function SupportApplyPage() {
                     </span>
                     <span className="btn-check">✓</span>
                   </button>
+                  <FormPrivacyNote />
                 </form>
               </div>
             </div>
