@@ -1,3 +1,12 @@
+// Where course links go. Once the Academy SSO bridge (Zoho TrainerCentral)
+// is live, set VITE_SSO_BRIDGE_URL (e.g. https://sso.sastranidhi.org) and
+// rebuild: links then open the Academy already signed in. Until then they
+// keep pointing at the current LMS.
+const SSO_BRIDGE_URL = import.meta.env.VITE_SSO_BRIDGE_URL;
+export const ACADEMY_URL = SSO_BRIDGE_URL
+  ? `${SSO_BRIDGE_URL.replace(/\/+$/, '')}/login/sso/trainercentral`
+  : 'https://sastranidhi.edmingle.com/';
+
 export const navLinks = [
   { href: '/#home', label: 'Home' },
   { href: '/#institutes', label: 'Institutes' },
@@ -78,7 +87,7 @@ export const courses = [
     title: 'Sanskrit for Śāstric Study',
     description:
       'Learn Sanskrit with a focused approach to reading, understanding, and studying Śāstric texts.',
-    href: 'https://sastranidhi.edmingle.com/',
+    href: ACADEMY_URL,
   },
   {
     id: 'iks-intro',
@@ -89,7 +98,7 @@ export const courses = [
     title: 'Introduction to Indian Knowledge Systems',
     description:
       'Discover the foundations, scope, disciplines, and continuing relevance of India’s vast knowledge traditions.',
-    href: 'https://sastranidhi.edmingle.com/',
+    href: ACADEMY_URL,
   },
   {
     id: 'gita-gaudiya',
@@ -100,7 +109,7 @@ export const courses = [
     title: 'Bhagavad-gītā with Gauḍīya Commentaries',
     description:
       'Study the Bhagavad-gītā through the rich philosophical and devotional insights of the Gauḍīya Vaiṣṇava commentarial tradition.',
-    href: 'https://sastranidhi.edmingle.com/',
+    href: ACADEMY_URL,
   },
 ];
 
@@ -121,7 +130,7 @@ export const bhagavatamSeries = {
       title: 'Bhāgavatam As It Is — Skandha 1',
       description:
         'Enter the world of Śrīmad-Bhāgavatam through its foundational teachings, personalities, questions, and the circumstances that lead to the narration of the Bhāgavata.',
-      href: 'https://sastranidhi.edmingle.com/',
+      href: ACADEMY_URL,
     },
     {
       id: 'bhagavatam-2',
@@ -132,7 +141,7 @@ export const bhagavatamSeries = {
       title: 'Bhāgavatam As It Is — Skandha 2',
       description:
         'A focused study of the universal form, creation, meditation, the process of hearing, and the deeper philosophical structure of Śrīmad-Bhāgavatam.',
-      href: 'https://sastranidhi.edmingle.com/',
+      href: ACADEMY_URL,
     },
     {
       id: 'bhagavatam-3',
@@ -143,7 +152,7 @@ export const bhagavatamSeries = {
       title: 'Bhāgavatam As It Is — Skandha 3',
       description:
         'Explore creation, cosmology, Varāha-līlā, the teachings of Kapiladeva, and the profound journey of Kardama Muni and Devahūti.',
-      href: 'https://sastranidhi.edmingle.com/',
+      href: ACADEMY_URL,
     },
   ],
 };
