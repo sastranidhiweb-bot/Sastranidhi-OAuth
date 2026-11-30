@@ -10,8 +10,9 @@
 // a successful login just closes the popup, and "Sign up" swaps the popup
 // to the signup form instead of navigating away.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth, ApiError } from '../context/AuthContext.jsx';
+import { apiGet, API_BASE_URL } from '../services/api.js';
 import { useModal } from '../context/ModalContext.jsx';
 import AuthLayout from '../components/Auth/AuthLayout.jsx';
 import PasswordInput from '../components/Auth/PasswordInput.jsx';
@@ -31,6 +32,37 @@ export default function LoginPage({ inModal = false }) {
   );
   const [messageType, setMessageType] = useState(oauthError ? 'error' : '');
   const [submitting, setSubmitting] = useState(false);
+
+  // Already signed in and sent here with a returnTo (e.g. by the Academy SSO
+  // bridge, whose cookie had expired): go straight on instead of showing the
+  // form again. GET /auth/session refreshes that cookie and returns returnTo
+  // only if the IdP allows it, so the raw query string is never trusted.
+  useEffect(() => {
+    if (inModal || !returnTo) return;
+    let cancelled = false;
+    apiGet(`/auth/session?returnTo=${encodeURIComponent(returnTo)}`)
+      .then((data) => {
+        if (cancelled || !data.authenticated || !data.returnTo) return;
+        // Loop guard: if the destination sent us straight back (it rejected
+        // the sign-in), stop and show the form instead of bouncing forever.
+        const last = Number(sessionStorage.getItem('loginAutoRedirectAt') || 0);
+        if (Date.now() - last < 15000) {
+          setMessageType('error');
+          setMessage(
+            'You’re signed in, but the page you came from couldn’t use this sign-in. If your email isn’t verified yet, please verify it, or contact us.'
+          );
+          return;
+        }
+        sessionStorage.setItem('loginAutoRedirectAt', String(Date.now()));
+        window.location.replace(
+          data.returnTo.startsWith('/') ? `${API_BASE_URL}${data.returnTo}` : data.returnTo
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [inModal, returnTo]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

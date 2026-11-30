@@ -8,12 +8,12 @@ import {
   Steps,
   CtaBand,
 } from '../components/PageSections/PageSections.jsx';
-import { courses, bhagavatamSeries } from '../data/siteData.js';
+import { courses, bhagavatamSeries, ACADEMY_URL } from '../data/siteData.js';
 // Course cards reuse the homepage card styles, which are scoped to #courses.
 import '../styles/courses.css';
 import '../styles/pages.css';
 
-const LMS_URL = 'https://sastranidhi.edmingle.com/';
+const LMS_URL = ACADEMY_URL;
 
 // Detail rows for the four courses (cards: `courses` in siteData.js).
 // Paragraph elements keep the key phrases in bold.
