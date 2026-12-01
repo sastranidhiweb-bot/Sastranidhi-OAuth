@@ -140,15 +140,34 @@ export default function LaunchRegistrationPage() {
   const zohoFormRef = useRef(null);
   const submittingRef = useRef(false);
   const timeoutRef = useRef(null);
+  const formCardRef = useRef(null);
   const firstNameRef = useRef(null);
 
-  // Start the cursor in "First name" so visitors can type straight away.
-  // Only with a mouse/trackpad: on phones this would pop the keyboard up and
-  // scroll past the page intro. preventScroll keeps the page at the top.
+  // Open the page at the registration form, not the heading, and put the
+  // cursor in "First name" so visitors can type straight away.
+  // - Runs just after App.jsx's "start each page at the top" scroll, which
+  //   would otherwise undo it; skipped when the URL has its own #section.
+  // - The card is revealed first, or its slide-in animation would shift it
+  //   after we scroll. The sticky header is allowed for by scroll-padding-top.
+  // - Focus only with a mouse/trackpad: on phones it would pop the keyboard up.
   useEffect(() => {
-    if (window.matchMedia?.('(pointer: fine)').matches) {
-      firstNameRef.current?.focus({ preventScroll: true });
-    }
+    if (window.location.hash) return undefined;
+    let frame;
+    const timer = setTimeout(() => {
+      const card = formCardRef.current;
+      if (!card) return;
+      card.classList.add('in');
+      frame = requestAnimationFrame(() => {
+        card.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (window.matchMedia?.('(pointer: fine)').matches) {
+          firstNameRef.current?.focus({ preventScroll: true });
+        }
+      });
+    }, 100);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const country = useMemo(() => countries.find((c) => c.code === formData.country), [formData.country]);
@@ -484,7 +503,7 @@ export default function LaunchRegistrationPage() {
                 </p>
               </div>
 
-              <div className="contact-form-card launch-form reveal">
+              <div className="contact-form-card launch-form reveal" ref={formCardRef}>
                 <div className="form-glow"></div>
                 <div className="form-topline">
                   <span>LAUNCH REGISTRATION</span>
