@@ -140,6 +140,17 @@ export default function LaunchRegistrationPage() {
   const zohoFormRef = useRef(null);
   const submittingRef = useRef(false);
   const timeoutRef = useRef(null);
+  const firstNameRef = useRef(null);
+
+  // Start the cursor in "First name" so visitors can type straight away.
+  // Only with a mouse/trackpad: on phones this would pop the keyboard up and
+  // scroll past the page intro. preventScroll keeps the page at the top.
+  useEffect(() => {
+    if (window.matchMedia?.('(pointer: fine)').matches) {
+      firstNameRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+
   const country = useMemo(() => countries.find((c) => c.code === formData.country), [formData.country]);
   // Zoho's accepted states per country (null until Zoho's list has loaded)
   const [zohoStatesByCountry, setZohoStatesByCountry] = useState(null);
@@ -490,6 +501,7 @@ export default function LaunchRegistrationPage() {
                       </label>
                       <input
                         id="r-first-name"
+                        ref={firstNameRef}
                         type="text"
                         name="firstName"
                         autoComplete="given-name"
