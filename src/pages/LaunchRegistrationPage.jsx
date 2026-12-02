@@ -16,11 +16,12 @@ import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
 import { FORM_ENDPOINT } from '../utils/formEndpoint.js';
 import '../styles/contact-page.css';
 
-// Email verification (the Verify button and 6-digit code) is switched off
-// for now: the login server cannot send the code emails. Registration goes
-// ahead without it and the team copy says the email was not checked. Set
-// back to true once code emails work again.
-const EMAIL_VERIFICATION_ON = false;
+// Email verification (the Verify button and 6-digit code), sent by the login
+// server through noreply@sastranidhi.org. If the server can't send a code
+// (e.g. Zoho blocks the mailbox for "unusual sending activity"; unblock at
+// https://mail.zoho.in/UnblockMe), visitors can still register and the team
+// copy marks the email as not checked. Set to false to switch it off.
+const EMAIL_VERIFICATION_ON = true;
 
 // Zoho CRM Web-to-Lead form "Register for the launch" (supplied by the CRM
 // team). Each registration becomes a lead; Zoho workflows then tag it
