@@ -4,13 +4,17 @@ import Footer from '../components/Footer/Footer.jsx';
 import '../styles/new-design.css';
 import '../styles/contact-page.css';
 import FormPrivacyNote from '../components/FormPrivacyNote/FormPrivacyNote.jsx';
+import SearchSelect from '../components/SearchSelect/SearchSelect.jsx';
+import { countries } from '../data/countries.js';
+import { COUNTRY_OPTIONS, zohoCountryCode } from '../data/countryOptions.js';
 
 // Zoho CRM Web-to-Lead form (supplied by the CRM team). Field names and
-// hidden token values must match the form configured in Zoho CRM.
+// hidden token values must match the form configured in Zoho CRM. Updated
+// with the CRM team's form that adds Country Code (for WhatsApp messages).
 const ZOHO_FORM_ID = '1449582000000575031';
 const ZOHO_ACTION = 'https://crm.zoho.in/crm/WebToLeadForm';
 const ZOHO_ANALYTICS_SRC =
-  'https://crm.zohopublic.in/crm/WebFormAnalyticsServeServlet?rid=4625314ad58d7303d4821a3304ba3785d4c85698237aee30f0c44a473b64e1f243c7472329e242426691a0322532b259gid5619463566f6cee7dbec3644d97191946cf218019790698776d8952551744997gid654483cb8792b4cff86283e5ce0cd62f92cb07e771bf9a1539673f7a4670c4e2gid8849b9b587343d7ef0d35018a7e311c8408d9316583bfa8472c9744647eb090c&tw=770e499c86f862e2b5fba01ace3a0725d2a33fb54fce2a73d0c4ccf38c7ab322&version=v2';
+  'https://crm.zohopublic.in/crm/WebFormAnalyticsServeServlet?rid=d53b1950dd5d89803ec5d730f739b2a0c869ce6df6977ad0cbbb3a1260c51781e6b40400514d5a9b2838edced4842033gid8d85d425d0b5d7dc4149d95ef9b827c2586014d3d8b20cc5b8627522be1a9011gid794ef6ab7471a3c999a0fc3845cbb743fc451068f4d41148b75720330f5062ccgid90523a455853111b9b6d56d1bd0cd4f49cfea12cdd3a863331bbf06f27bd8caf&tw=bafc28fbc2917e8f2f5c9e5d93d2868807ae1b6562a2d4dd9c4d20ce1af7c81f&version=v2';
 const ZOHO_FRAME = 'zoho-crm-submit-frame';
 
 const SUBJECTS = [
@@ -30,11 +34,13 @@ const AREAS = [
   'Other',
 ];
 
-const EMPTY_FORM = { name: '', email: '', mobile: '', subject: '', area: '', message: '' };
+// Most visitors are in India, so the country code starts there.
+const EMPTY_FORM = { name: '', email: '', country: 'IN', mobile: '', subject: '', area: '', message: '' };
 
 const REQUIRED_FIELDS = [
   ['name', 'Name'],
   ['email', 'Email address'],
+  ['country', 'Country code'],
   ['mobile', 'Mobile'],
   ['subject', 'Subject'],
   ['area', 'Area of Interest'],
@@ -109,7 +115,7 @@ export default function ContactPage() {
     e.preventDefault();
     setInvalidField(key);
     setFormError(msg);
-    formRef.current?.querySelector(`[data-key="${key}"]`)?.focus();
+    (formRef.current?.querySelector(`[data-key="${key}"]`) || document.getElementById(`c-${key}`))?.focus();
   };
 
   // Validates, then lets the browser POST natively to Zoho. The response
@@ -154,6 +160,19 @@ export default function ContactPage() {
   };
 
   const fieldClass = (key) => (invalidField === key ? 'is-invalid' : undefined);
+
+  // Values as the Zoho form expects them. Zoho drops a lead whose Phone has
+  // "+" or spaces, so it gets digits only; the code goes in Country Code.
+  const country = countries.find((c) => c.code === formData.country);
+  const countryCode = country ? zohoCountryCode(country.code) : { value: '-None-', exact: true };
+  const zohoPhone = formData.mobile.replace(/\D/g, '');
+  // A country missing from Zoho's list: tell the team the real code.
+  const zohoDescription = [
+    country && !countryCode.exact ? `[Country code: ${country.name} ${country.dial}]` : '',
+    formData.message.trim(),
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return (
     <>
@@ -253,13 +272,13 @@ export default function ContactPage() {
                     <input
                       type="hidden"
                       name="xnQsjsdp"
-                      value="ee1dd053d4ce23aa0affe1c9d46ff1a73a9333f75d677e34914513a331f96052"
+                      value="c4b7ed02c30501db437d15b528f45d150bdec64f1b8572be6913369f590712b1"
                     />
                     <input type="hidden" name="zc_gad" id="zc_gad" defaultValue="" />
                     <input
                       type="hidden"
                       name="xmIwtLD"
-                      value="ed24f3fdf2c45a54ce1b4dd60e66584e9f500b019f6700bb37aa680c4cb4f3631beb79e06caf90c4493d7092da61ed48"
+                      value="a9883591b6873b4f8417cc382f30e2f6dee2cbba6de32b0895f9e8d8062d30746969ccc9d99c19f6694a7a0b02bf676b"
                     />
                     <input type="hidden" name="actionType" value="TGVhZHM=" />
                     <input type="hidden" name="returnURL" value="null" />
@@ -306,23 +325,51 @@ export default function ContactPage() {
                     </div>
                     <div className="field-row">
                       <div className="field">
-                        <label htmlFor="Mobile">
-                          Mobile <i>*</i>
+                        <label htmlFor="c-country">
+                          Country code <i>*</i>
                         </label>
-                        <input
-                          id="Mobile"
-                          data-key="mobile"
-                          type="tel"
-                          name="Mobile"
-                          maxLength={30}
-                          placeholder="Your phone number"
-                          autoComplete="tel"
-                          className={fieldClass('mobile')}
-                          value={formData.mobile}
-                          onChange={handleChange('mobile')}
+                        <SearchSelect
+                          id="c-country"
+                          options={COUNTRY_OPTIONS}
+                          value={formData.country}
+                          onChange={(code) => {
+                            setFormData((prev) => ({ ...prev, country: code }));
+                            if (invalidField === 'country' && code) {
+                              setInvalidField('');
+                              setFormError('');
+                            }
+                          }}
+                          placeholder="Start typing your country"
+                          invalidMessage="Please choose your country from the list."
+                          letterIndex
                           required
                         />
                       </div>
+                      <div className="field">
+                        <label htmlFor="Mobile">
+                          Mobile <i>*</i>
+                        </label>
+                        <div className="phone-field">
+                          <span className="phone-prefix" aria-hidden="true">
+                            {country?.dial || '+'}
+                          </span>
+                          <input
+                            id="Mobile"
+                            data-key="mobile"
+                            type="tel"
+                            maxLength={30}
+                            placeholder="Your phone number"
+                            autoComplete="tel-national"
+                            inputMode="tel"
+                            className={fieldClass('mobile')}
+                            value={formData.mobile}
+                            onChange={handleChange('mobile')}
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="field-row">
                       <div className="field">
                         <label htmlFor="LEADCF1">
                           Subject <i>*</i>
@@ -346,29 +393,29 @@ export default function ContactPage() {
                           ))}
                         </select>
                       </div>
-                    </div>
-                    <div className="field">
-                      <label htmlFor="LEADCF4">
-                        Area of Interest <i>*</i>
-                      </label>
-                      <select
-                        id="LEADCF4"
-                        data-key="area"
-                        name="LEADCF4"
-                        className={fieldClass('area')}
-                        value={formData.area}
-                        onChange={handleChange('area')}
-                        required
-                      >
-                        <option value="" disabled>
-                          Select an area
-                        </option>
-                        {AREAS.map((area) => (
-                          <option key={area} value={area}>
-                            {area}
+                      <div className="field">
+                        <label htmlFor="LEADCF4">
+                          Area of Interest <i>*</i>
+                        </label>
+                        <select
+                          id="LEADCF4"
+                          data-key="area"
+                          name="LEADCF4"
+                          className={fieldClass('area')}
+                          value={formData.area}
+                          onChange={handleChange('area')}
+                          required
+                        >
+                          <option value="" disabled>
+                            Select an area
                           </option>
-                        ))}
-                      </select>
+                          {AREAS.map((area) => (
+                            <option key={area} value={area}>
+                              {area}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                     <div className="field">
                       <label htmlFor="Description">
@@ -377,7 +424,6 @@ export default function ContactPage() {
                       <textarea
                         id="Description"
                         data-key="message"
-                        name="Description"
                         maxLength={32000}
                         placeholder="Type your message here..."
                         className={fieldClass('message')}
@@ -386,6 +432,10 @@ export default function ContactPage() {
                         required
                       ></textarea>
                     </div>
+
+                    <input type="hidden" name="LEADCF7" value={countryCode.value} />
+                    <input type="hidden" name="Phone" value={zohoPhone} />
+                    <input type="hidden" name="Description" value={zohoDescription} />
 
                     {/* Zoho honeypot: keep hidden */}
                     <input

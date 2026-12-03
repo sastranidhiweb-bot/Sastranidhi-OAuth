@@ -9,6 +9,7 @@ import { useCodeVerification, VerifyButton, VerifyCodeBox } from '../components/
 import { markLaunchRegistered } from '../components/LaunchPopup/LaunchPopup.jsx';
 import { countries } from '../data/countries.js';
 import { zohoCountries, zohoStates } from '../data/zohoPlaces.js';
+import { COUNTRY_OPTIONS, zohoCountryCode } from '../data/countryOptions.js';
 import { apiPostForm, ApiError } from '../services/api.js';
 import { sendPhoneCode, resetPhoneVerification, phoneVerificationConfigured } from '../services/phoneVerification.js';
 import '../styles/pages.css';
@@ -29,13 +30,13 @@ const EMAIL_VERIFICATION_ON = true;
 // Field names and hidden token values must match the form in Zoho CRM.
 const ZOHO_FORM_ID = '1449582000000732001';
 const ZOHO_ACTION = 'https://crm.zoho.in/crm/WebToLeadForm';
-// Tokens and analytics URL copied from the current Zoho export (Untitled.html).
+// Tokens and analytics URL from the CRM team's updated form (with Country Code).
 // If the form is re-generated in Zoho, copy all three again.
-const ZOHO_XNQSJSDP = 'd13749ed2fe40a7e6107b43163891d5aae76912d9240d69d58ad290d2570753c';
+const ZOHO_XNQSJSDP = '5b18379ae2153f3bea6a73a71a82be090d9fdae9636ed19f8683bab1a1fe1be5';
 const ZOHO_XMIWTLD =
-  '80e3beeac3e09719cd59d32f7e0a89d3e85d435ff02df4abd2fcb9a44e424f613fd10d9f614abc18131e2b5a203a6223';
+  'e6ad2fa609fc49cb8cad6c022945d1ee10b2b419aa3a9e567beaa405808312643928a8b69b69f5cc64b0f9a57ff6d30c';
 const ZOHO_ANALYTICS_SRC =
-  'https://crm.zohopublic.in/crm/WebFormAnalyticsServeServlet?rid=60c42e4fbb0b6b10e51cb41a8c65867cfe0267ec997bfa3e1447169dfbb7aa683af7546fdef5650fd0519a2f666f13a4gid4db16bee18ec8df1f83fffb74d709d271dd921e19b8e4784297ff02c09861036giddc482e081572e704f01a594b8878f67f62daf7c2326f985d13f376df15b119b4gidd510df25fc9cb0029a357e31aae4186de56755601dc887aa5db291d1f5da1ed5&tw=f67e958952c9037954ce370ed647012e0e69af436e41c29a55e7a1e59e6811d9&version=v2';
+  'https://crm.zohopublic.in/crm/WebFormAnalyticsServeServlet?rid=1cbf337277463693a5d8a675cb59cc9072a3ed0284674c66a7892272060fdf8a214fcd8e3748a7682067c113f265e99egid8964444c103640799527b73dd05e0d677db4794f226307319c354a776336442dgid58953e2d0eb278ef2511802c1df0a65b01e08f5a5d025c8014546043e3401df2gid0cfa57145082b1138075ee8bb0be9d83f8d4ff812aa3586f71d77888a6d93e02&tw=4fc50c92862833f0bd63e3a2b2d49e42ee059e896e78e6564c94e642c82ae1ea&version=v2';
 const ZOHO_FRAME = 'zoho-registration-submit-frame';
 
 // Zoho's own list of the Country and State values this form accepts (part of
@@ -65,34 +66,6 @@ const PILLARS = [
   ['Paripraśna', 'Inquire'],
   ['Pravacana', 'Learn'],
 ];
-
-// Other names people may type when searching for a country
-const COUNTRY_KEYWORDS = {
-  IN: 'Bharat Bharata Hindustan',
-  US: 'USA America United States of America',
-  GB: 'UK Britain Great Britain England Scotland Wales Northern Ireland',
-  AE: 'UAE Emirates Dubai',
-  NL: 'Netherlands Holland',
-  KR: 'Korea Republic of Korea',
-  KP: 'Korea DPRK',
-  CZ: 'Czech Republic',
-  CI: 'Cote dIvoire',
-  CV: 'Cape Verde',
-  SZ: 'Swaziland',
-  MM: 'Burma',
-  TR: 'Turkiye',
-  RU: 'Russian Federation',
-  PS: 'Palestine',
-  VA: 'Holy See Vatican City',
-  LK: 'Ceylon',
-};
-
-const COUNTRY_OPTIONS = countries.map((c) => ({
-  value: c.code,
-  label: c.name,
-  hint: c.dial,
-  keywords: `${c.code} ${COUNTRY_KEYWORDS[c.code] || ''}`,
-}));
 
 // States and cities are per country in public/data/places/<ISO>.json
 // (scripts/build-geo-data.py); each is fetched once when its country is picked.
@@ -444,6 +417,8 @@ export default function LaunchRegistrationPage() {
   const roleLabel = ROLES.find(([value]) => value === formData.role)?.[1] || '';
   const countryStandIn = country ? ZOHO_COUNTRY_STANDIN[country.code] : undefined;
   const zohoCountry = country ? countryStandIn || zohoCountries[country.code] || country.name : '-None-';
+  // Country Code (for WhatsApp): Zoho's name for the chosen country
+  const countryCode = country ? zohoCountryCode(country.code) : { value: '-None-', exact: true };
   const mappedState = formData.state ? zohoStates[formData.country]?.[formData.state] || formData.state : '';
   // Only send a state Zoho knows for this country. If Zoho's list hasn't
   // loaded, send none: the lead matters more than the state.
@@ -453,6 +428,7 @@ export default function LaunchRegistrationPage() {
   // Keep what Zoho couldn't take, so the team still sees it on the lead.
   const lostPlace = [
     countryStandIn && `Country: ${country.name}`,
+    !countryCode.exact && `Country code: ${country.name} ${country.dial}`,
     formData.state && !stateAccepted && `State / Province: ${formData.state}`,
   ].filter(Boolean);
   const zohoDescription = [lostPlace.length ? `[${lostPlace.join('; ')}]` : '', formData.message.trim()]
@@ -775,6 +751,7 @@ export default function LaunchRegistrationPage() {
                   <input type="hidden" name="Address - Country / Region" value={zohoCountry} />
                   <input type="hidden" name="Address - State / Province" value={zohoState} />
                   <input type="hidden" name="Address - City" value={formData.city.trim()} />
+                  <input type="hidden" name="LEADCF7" value={countryCode.value} />
                   <input type="hidden" name="Phone" value={zohoPhone} />
                   <input type="hidden" name="LEADCF5" value={formData.role || '-None-'} />
                   <input type="hidden" name="Company" value={formData.organisation.trim()} />
