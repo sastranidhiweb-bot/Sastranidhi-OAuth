@@ -79,6 +79,7 @@ const EMPTY_FORM = {
   country: '',
   state: '',
   city: '',
+  phoneCountry: '', // country code for the phone (WhatsApp); follows Country until changed
   phone: '',
   role: '',
   organisation: '',
@@ -145,6 +146,10 @@ export default function LaunchRegistrationPage() {
   }, []);
 
   const country = useMemo(() => countries.find((c) => c.code === formData.country), [formData.country]);
+  const phoneCountry = useMemo(
+    () => countries.find((c) => c.code === formData.phoneCountry),
+    [formData.phoneCountry]
+  );
   // Zoho's accepted states per country (null until Zoho's list has loaded)
   const [zohoStatesByCountry, setZohoStatesByCountry] = useState(null);
 
@@ -215,7 +220,7 @@ export default function LaunchRegistrationPage() {
   const phoneCheck = useCodeVerification({
     codeLabel: 'SMS',
     send: async () => {
-      confirmPhoneRef.current = await sendPhoneCode(toE164(country.dial, formData.phone), 'r-recaptcha');
+      confirmPhoneRef.current = await sendPhoneCode(toE164(phoneCountry.dial, formData.phone), 'r-recaptcha');
       return {};
     },
     confirm: (code) => confirmPhoneRef.current(code),
@@ -254,10 +259,22 @@ export default function LaunchRegistrationPage() {
   };
 
   // Country -> state -> city: each choice clears the ones after it.
-  // It also changes the phone's country code, so the phone needs verifying again.
+  // The phone's country code follows Country unless the visitor changed it
+  // (a WhatsApp number can be from another country).
   const handleCountry = (code) => {
-    if (code !== formData.country) phoneCheck.reset();
-    setFormData((prev) => (prev.country === code ? prev : { ...prev, country: code, state: '', city: '' }));
+    const followsCountry = !formData.phoneCountry || formData.phoneCountry === formData.country;
+    if (followsCountry && code !== formData.phoneCountry) phoneCheck.reset();
+    setFormData((prev) =>
+      prev.country === code
+        ? prev
+        : { ...prev, country: code, state: '', city: '', phoneCountry: followsCountry ? code : prev.phoneCountry }
+    );
+  };
+
+  // A new country code means the phone needs verifying again.
+  const handlePhoneCountry = (code) => {
+    if (code !== formData.phoneCountry) phoneCheck.reset();
+    setFormData((prev) => ({ ...prev, phoneCountry: code }));
   };
 
   const handleState = (state) => {
@@ -327,6 +344,11 @@ export default function LaunchRegistrationPage() {
       const [id, , msg] = blank;
       showToast(msg);
       document.getElementById(id)?.focus();
+      return;
+    }
+    if (!phoneCountry) {
+      showToast('Please choose the country code for your phone number.');
+      document.getElementById('r-phone-country')?.focus();
       return;
     }
     if (formData.phone.replace(/\D/g, '').length < 4) {
@@ -409,7 +431,7 @@ export default function LaunchRegistrationPage() {
 
   // Values as the Zoho form expects them
   const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
-  const phoneWithCode = `${country?.dial || ''} ${formData.phone.trim()}`.trim();
+  const phoneWithCode = `${phoneCountry?.dial || ''} ${formData.phone.trim()}`.trim();
   // Zoho silently drops the lead if Phone is "+91 98765 43210" or
   // "+919876543210"; digits only works (all tested). The country goes to Zoho
   // in its own field.
@@ -417,8 +439,8 @@ export default function LaunchRegistrationPage() {
   const roleLabel = ROLES.find(([value]) => value === formData.role)?.[1] || '';
   const countryStandIn = country ? ZOHO_COUNTRY_STANDIN[country.code] : undefined;
   const zohoCountry = country ? countryStandIn || zohoCountries[country.code] || country.name : '-None-';
-  // Country Code (for WhatsApp): Zoho's name for the chosen country
-  const countryCode = country ? zohoCountryCode(country.code) : { value: '-None-', exact: true };
+  // Country Code (for WhatsApp): Zoho's name for the phone's country
+  const countryCode = phoneCountry ? zohoCountryCode(phoneCountry.code) : { value: '-None-', exact: true };
   const mappedState = formData.state ? zohoStates[formData.country]?.[formData.state] || formData.state : '';
   // Only send a state Zoho knows for this country. If Zoho's list hasn't
   // loaded, send none: the lead matters more than the state.
@@ -428,7 +450,7 @@ export default function LaunchRegistrationPage() {
   // Keep what Zoho couldn't take, so the team still sees it on the lead.
   const lostPlace = [
     countryStandIn && `Country: ${country.name}`,
-    !countryCode.exact && `Country code: ${country.name} ${country.dial}`,
+    !countryCode.exact && `Country code: ${phoneCountry.name} ${phoneCountry.dial}`,
     formData.state && !stateAccepted && `State / Province: ${formData.state}`,
   ].filter(Boolean);
   const zohoDescription = [lostPlace.length ? `[${lostPlace.join('; ')}]` : '', formData.message.trim()]
@@ -609,13 +631,29 @@ export default function LaunchRegistrationPage() {
                     </div>
                   </div>
                   <div className="field">
+                    <label htmlFor="r-phone-country">
+                      Country code <i>*</i>
+                    </label>
+                    <SearchSelect
+                      id="r-phone-country"
+                      name="phoneCountry"
+                      options={COUNTRY_OPTIONS}
+                      value={formData.phoneCountry}
+                      onChange={handlePhoneCountry}
+                      placeholder="Start typing a country"
+                      invalidMessage="Please choose the country code from the list."
+                      letterIndex
+                      required
+                    />
+                  </div>
+                  <div className="field">
                     <label htmlFor="r-phone">
                       Phone number <i>*</i>
                     </label>
-                    {/* the prefix follows the chosen country */}
+                    {/* the prefix follows the chosen country code */}
                     <div className={`phone-field verify-field ${phoneCheck.verified ? 'is-verified' : ''}`}>
                       <span className="phone-prefix" aria-hidden="true">
-                        {country?.dial || '+'}
+                        {phoneCountry?.dial || '+'}
                       </span>
                       <input
                         id="r-phone"
@@ -624,7 +662,7 @@ export default function LaunchRegistrationPage() {
                         autoComplete="tel-national"
                         inputMode="tel"
                         aria-describedby="r-phone-code r-phone-status"
-                        placeholder={country ? 'Phone number' : 'Choose a country first'}
+                        placeholder={phoneCountry ? 'Phone number' : 'Choose a country code first'}
                         pattern="[0-9 ()\-]{4,20}"
                         title="Your number without the country code"
                         value={formData.phone}
@@ -635,20 +673,20 @@ export default function LaunchRegistrationPage() {
                         <VerifyButton
                           v={phoneCheck}
                           onClick={
-                            country
+                            phoneCountry
                               ? sendIfValid('r-phone', phoneCheck)
-                              : () => phoneCheck.setError('Please choose your country first.')
+                              : () => phoneCheck.setError('Please choose the country code first.')
                           }
                         />
                       )}
                     </div>
                     <span id="r-phone-code" className="visually-hidden">
-                      {country ? `Country code ${country.dial} is added automatically.` : 'Choose your country to set the country code.'}
+                      {phoneCountry ? `Country code ${phoneCountry.dial} is added automatically.` : 'Choose the country code first.'}
                     </span>
                     <VerifyCodeBox
                       v={phoneCheck}
                       id="r-phone"
-                      sentTo={country ? `${country.dial} ${formData.phone}` : formData.phone}
+                      sentTo={phoneCountry ? `${phoneCountry.dial} ${formData.phone}` : formData.phone}
                       via="SMS"
                     />
                     {/* Firebase's invisible reCAPTCHA attaches here */}
