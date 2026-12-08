@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPlatforms } from '../../services/platformsFeed.js';
 import PlatformCard from '../PlatformCard.jsx';
 import '../../styles/initiatives.css';
@@ -7,7 +7,10 @@ const AUTOPLAY_MS = 5000;
 
 // Platform cards as a carousel: 4 / 2 / 1 per view (initiatives.css), moved
 // one card at a time by the arrows, dots, swipe (native scroll-snap) or the
-// arrow keys. Autoplays and loops; pauses on hover, keyboard focus, while
+// arrow keys. It moves left to right: the track is laid out right to left
+// (initiatives.css), so it starts at its right end and each new card comes in
+// from the left. Autoplays through the cards once and stops on the last one,
+// so no card comes round again; pauses on hover, keyboard focus, while
 // off-screen or in a hidden tab, and never runs for reduced-motion users.
 export default function Initiatives() {
   const trackRef = useRef(null);
@@ -32,19 +35,26 @@ export default function Initiatives() {
   const count = items?.length ?? 0;
   const maxIndex = Math.max(0, count - perView);
 
+  // Track order. The track runs right to left, so the cards in view at the
+  // start (the four initiatives on desktop) go in reversed to still read
+  // Svādhyāya → Pravacana left to right; every later card waits to their left
+  // and comes in, in list order, as the slideshow moves right.
+  const ordered = items && [...items.slice(0, perView).reverse(), ...items.slice(perView)];
+
   // distance between the starts of two neighbouring cards
   const step = () => {
     const track = trackRef.current;
     const [a, b] = track?.children ?? [];
     if (!a) return 0;
-    return b ? b.offsetLeft - a.offsetLeft : a.offsetWidth;
+    return b ? Math.abs(b.offsetLeft - a.offsetLeft) : a.offsetWidth;
   };
 
   const scrollToIndex = useCallback(
     (i) => {
       const track = trackRef.current;
       if (!track) return;
-      track.scrollTo({ left: i * step(), behavior: reducedMotion ? 'auto' : 'smooth' });
+      // right-to-left track: offsets run from 0 at the right end into negatives
+      track.scrollTo({ left: -i * step(), behavior: reducedMotion ? 'auto' : 'smooth' });
     },
     [reducedMotion],
   );
@@ -58,15 +68,20 @@ export default function Initiatives() {
     [index, maxIndex, scrollToIndex],
   );
 
-  // which card is first in view, and how many fit (changes with breakpoints)
-  useEffect(() => {
+  // which card is first in view, and how many fit (changes with breakpoints).
+  // The track order depends on how many fit, so this is a layout effect and
+  // it already measures the loading placeholders (same size as the cards):
+  // the cards then render in their final order. Reordering them once shown
+  // would leave the slideshow mid-way, as the browser keeps whichever card
+  // is snapped in view.
+  useLayoutEffect(() => {
     const track = trackRef.current;
-    if (!track || !count) return undefined;
+    if (!track) return undefined;
     let frame = 0;
     const measure = () => {
       const s = step();
       if (!s) return;
-      setIndex(Math.round(track.scrollLeft / s));
+      setIndex(Math.round(Math.abs(track.scrollLeft) / s));
       setPerView(Math.max(1, Math.round((track.clientWidth + 1) / s)));
     };
     const onScroll = () => {
@@ -105,8 +120,17 @@ export default function Initiatives() {
     };
   }, []);
 
+  const first = Math.min(index, maxIndex);
+
+  // plays through once: stops for good when the last card is in view
   const running =
-    count > perView && !hover && !focus && inView && tabVisible && !reducedMotion;
+    count > perView &&
+    first < maxIndex &&
+    !hover &&
+    !focus &&
+    inView &&
+    tabVisible &&
+    !reducedMotion;
 
   // autoplay: restarts whenever the position changes, so manual moves reset it
   useEffect(() => {
@@ -126,7 +150,6 @@ export default function Initiatives() {
     }
   };
 
-  const first = Math.min(index, maxIndex);
   const shown = items ? Math.min(perView, count) : 0;
 
   return (
@@ -156,8 +179,8 @@ export default function Initiatives() {
           </button>
 
           <div className="pc-track" ref={trackRef} tabIndex={-1}>
-            {items
-              ? items.map((item, i) => (
+            {ordered
+              ? ordered.map((item, i) => (
                   <PlatformCard
                     key={item.shortLabel}
                     icon={item.icon}
@@ -201,7 +224,7 @@ export default function Initiatives() {
                   key={i}
                   type="button"
                   className={`pc-dot${i === first ? ' is-active' : ''}`}
-                  aria-label={`Show from ${items[i].shortLabel}`}
+                  aria-label={`Show from ${ordered[i + perView - 1].shortLabel}`}
                   aria-current={i === first}
                   onClick={() => scrollToIndex(i)}
                 >

@@ -453,6 +453,9 @@ section#platforms {
 
 #platforms .pc-track {
   display: flex;
+  /* laid out right to left, so the slideshow starts at the right end and
+     moves left to right; Initiatives.jsx orders the cards for this */
+  direction: rtl;
   gap: var(--pc-gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -464,6 +467,8 @@ section#platforms {
   outline: none;
 }
 #platforms .pc-track::-webkit-scrollbar { display: none; }
+/* the cards themselves still read left to right */
+#platforms .pc-track > * { direction: ltr; }
 
 #platforms .pc-track > .tablet {
   flex: 0 0 calc((100% - (var(--pc-per-view) - 1) * var(--pc-gap)) / var(--pc-per-view));
@@ -624,7 +629,8 @@ section#platforms {
      arrows move below the cards, either side of the dots */
   #platforms .pc-carousel { --pc-gap: 12px; --pc-arrow: 40px; padding: 0 0 62px; }
   #platforms .pc-track > .tablet { flex-basis: 86%; }
-  #platforms .pc-track { scroll-padding-left: 2px; }
+  /* the track is right to left, so cards snap to its right edge */
+  #platforms .pc-track { scroll-padding-right: 2px; }
   /* centre 31px above the bottom, level with the dots row below */
   #platforms .pc-arrow { top: auto; bottom: 11px; margin-top: 0; }
   #platforms .pc-arrow--prev { left: 6px; }
