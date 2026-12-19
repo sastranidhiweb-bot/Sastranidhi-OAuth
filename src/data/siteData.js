@@ -1,11 +1,12 @@
 // Where course links go. Once the Academy SSO bridge (Zoho TrainerCentral)
 // is live, set VITE_SSO_BRIDGE_URL (e.g. https://sso.sastranidhi.org) and
-// rebuild: links then open the Academy already signed in. Until then they
-// keep pointing at the current LMS.
+// rebuild: links then open the Academy already signed in. Until then, set
+// VITE_ACADEMY_URL to the Academy's own address; with neither set, the links
+// stay on this site's Courses page.
 const SSO_BRIDGE_URL = import.meta.env.VITE_SSO_BRIDGE_URL;
 export const ACADEMY_URL = SSO_BRIDGE_URL
   ? `${SSO_BRIDGE_URL.replace(/\/+$/, '')}/login/sso/trainercentral`
-  : 'https://sastranidhi.edmingle.com/';
+  : import.meta.env.VITE_ACADEMY_URL || '/courses';
 
 export const navLinks = [
   { href: '/#home', label: 'Home' },

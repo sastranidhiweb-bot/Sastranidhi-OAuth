@@ -99,12 +99,12 @@ export default function LoginPage({ inModal = false }) {
 
       <form className="form" onSubmit={handleSubmit} style={{ marginTop: message ? 14 : 0 }}>
         <input
-          type="email"
+          type="text"
           required
-          placeholder="Email address"
+          placeholder="Email or username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
+          autoComplete="username"
         />
         <PasswordInput
           value={password}
