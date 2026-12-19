@@ -103,7 +103,7 @@ const researchAreas = [
       'Articles and translations',
       'Reports and teaching resources',
     ],
-    action: { to: 'https://reader.sastranidhi.org/homePage', label: 'Browse publications →' },
+    action: { to: 'https://svadhyaya.sastranidhi.org/homePage', label: 'Browse publications →' },
     card: {
       dark: true,
       title: 'Available through',

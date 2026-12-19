@@ -26,8 +26,8 @@ export const initiatives = [
       'A digital platform to study, search, and explore Vedic literature and Indian Knowledge Systems.',
     // "More…" link target: the initiative's own page, /initiatives/:id
     moreTo: '/initiatives/svadhyaya',
-    href: 'https://reader.sastranidhi.org/homePage',
-    devHref: 'https://reader.sastranidhi.org/homePage',
+    href: 'https://svadhyaya.sastranidhi.org/homePage',
+    devHref: 'https://svadhyaya.sastranidhi.org/homePage',
   },
   {
     icon: 'Viśleṣaka',

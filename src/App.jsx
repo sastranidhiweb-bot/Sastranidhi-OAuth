@@ -24,6 +24,7 @@ import SupportApplyPage from './pages/SupportApplyPage.jsx';
 import CollaboratePage from './pages/CollaboratePage.jsx';
 import CollaborateApplyPage from './pages/CollaborateApplyPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import LogoutPage from './pages/LogoutPage.jsx';
 import SignupWizard from './pages/SignupWizard.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
@@ -40,7 +41,7 @@ const OAuthTestPage = import.meta.env.DEV
 // Routes drawn without the site header/footer (AuthLayout pages and the dev
 // OAuth harness).
 const AUTH_PATHS = [
-  '/login', '/signup', '/forgot-password', '/reset-password',
+  '/login', '/logout', '/signup', '/forgot-password', '/reset-password',
   ...(import.meta.env.DEV ? ['/oauth-test'] : []),
 ];
 
@@ -153,6 +154,7 @@ function AppRoutes() {
         <Route path="/topics/:slug" element={<TopicPage />} />
         <Route path="/videos" element={<VideosPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/logout" element={<LogoutPage />} />
         <Route path="/signup" element={<SignupWizard />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

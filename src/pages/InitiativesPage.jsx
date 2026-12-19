@@ -42,7 +42,7 @@ const initiatives = [
       'Event archives and announcements',
       'Scholar and project profiles',
     ],
-    action: { to: 'https://reader.sastranidhi.org/homePage', label: 'Open Svādhyāya →' },
+    action: { to: 'https://svadhyaya.sastranidhi.org/homePage', label: 'Open Svādhyāya →' },
     card: {
       title: 'On the platform',
       items: ['Digital library reader', 'Publication catalogue', 'Project pages'],
