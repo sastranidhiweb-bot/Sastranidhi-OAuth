@@ -1107,7 +1107,7 @@ header {
 }
 
 .header-animate {
-  animation: headerSlideIn .7s cubic-bezier(.22,1,.36,1) both;
+  animation: headerSlideIn .7s cubic-bezier(.22,1,.36,1) backwards;
 }
 
 header::before {
