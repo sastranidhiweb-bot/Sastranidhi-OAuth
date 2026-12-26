@@ -117,7 +117,7 @@ export default function Footer() {
             </a>
             <a
               className="social-link"
-              href="https://www.youtube.com/@sastranidhi"
+              href="https://www.youtube.com/@ShastraNidhiresearch"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Śāstra Nidhi on YouTube"

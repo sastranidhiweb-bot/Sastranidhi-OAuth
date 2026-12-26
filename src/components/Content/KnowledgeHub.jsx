@@ -23,7 +23,7 @@ const CATEGORY_STRIP = [
   { icon: 'sanskrit', label: 'Sanskrit', note: 'Language & learning', to: '/articles?category=sanskrit' },
 ];
 
-const YOUTUBE_CHANNEL = 'https://www.youtube.com/@sastranidhi';
+const YOUTUBE_CHANNEL = 'https://www.youtube.com/@ShastraNidhiresearch';
 
 function HeadRow({ title, to, label = 'View all', id }) {
   return (
