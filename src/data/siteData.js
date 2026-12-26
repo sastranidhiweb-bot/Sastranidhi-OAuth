@@ -115,8 +115,8 @@ export const courses = [
 ];
 
 // "Bhāgavatam As It Is": a course series, one course per Skandha (canto).
-// Shown under its own heading on /courses (#bhagavatam) and as a banner
-// below the courses on the home page. `id` is each course's detail row.
+// Shown under its own heading on /courses (#bhagavatam). `id` is each
+// course's detail row.
 export const bhagavatamSeries = {
   title: 'Bhāgavatam As It Is',
   intro:

@@ -296,7 +296,7 @@
 
 /* ---------- "Bhāgavatam As It Is" course series ----------
    /courses: a framed panel under the main courses, with its own heading
-   over the three Skandha cards. Home: a banner linking to that panel. */
+   over the three Skandha cards. */
 #courses .course-series {
   margin-top: 56px;
   padding: 40px 36px 44px;
@@ -317,61 +317,8 @@
   color: #a97619;
 }
 
-#courses .series-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 30px;
-  padding: 26px 32px;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #22124F 0%, #351A78 48%, #5A22B4 100%);
-  box-shadow: 0 16px 36px rgba(41, 20, 81, 0.22);
-  text-decoration: none;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-}
-
-#courses .series-banner:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 44px rgba(41, 20, 81, 0.3);
-}
-
-#courses .series-banner .series-kicker {
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--brand-gold);
-}
-
-#courses .series-banner h3 {
-  margin: 0 0 6px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 28px;
-  color: #fff;
-}
-
-#courses .series-banner p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--lavender-light);
-}
-
-#courses .series-banner .series-cta {
-  flex-shrink: 0;
-  padding: 11px 20px;
-  border: 1.5px solid var(--brand-gold);
-  color: var(--brand-gold);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 @media (max-width: 700px) {
   #courses .course-series { padding: 28px 18px 30px; }
-  #courses .series-banner { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
 }
 
 /* The page's "Current Courses" heading is pulled up into the hero arc
