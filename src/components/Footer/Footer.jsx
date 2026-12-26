@@ -91,7 +91,7 @@ export default function Footer() {
             </a>
             <a
               className="social-link"
-              href="https://www.instagram.com/media.shastranidhi?stkn=MWtmdDR3am1qNjY4dA=="
+              href="https://www.instagram.com/shastranidhi/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Śāstra Nidhi on Instagram"
