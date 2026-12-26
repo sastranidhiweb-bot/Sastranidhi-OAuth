@@ -454,7 +454,7 @@ section.hero .hero-curve {
   .hero .hero-brand::after { animation: none; }
 }
 
-/* --- Home hero: mirrored sage on the left ---
+/* --- Inner-page heroes: mirrored sage on the left ---
    Same image, size, height and opacity as the right-hand .hero-vyasa,
    flipped and placed the same distance from the left. The float keyframes
    carry the flip too (the base vyasaFloat would reset the transform), and

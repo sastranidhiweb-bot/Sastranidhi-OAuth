@@ -106,7 +106,7 @@ export function VideosPage() {
           <h2>Videos are on their way</h2>
           <p>
             Talks will appear here as they are published on{' '}
-            <a href="https://www.youtube.com/@sastranidhi" target="_blank" rel="noopener noreferrer">our YouTube channel</a>.
+            <a href="https://www.youtube.com/@ShastraNidhiresearch" target="_blank" rel="noopener noreferrer">our YouTube channel</a>.
           </p>
         </div>
       ) : (

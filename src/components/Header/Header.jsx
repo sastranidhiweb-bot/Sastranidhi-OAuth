@@ -186,7 +186,7 @@ export default function Header() {
               </a>
               <a
                 className="sb-icon"
-                href="https://www.instagram.com/media.shastranidhi?stkn=MWtmdDR3am1qNjY4dA=="
+                href="https://www.instagram.com/shastranidhi/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Śāstra Nidhi on Instagram"
@@ -222,7 +222,7 @@ export default function Header() {
               </a>
               <a
                 className="sb-icon"
-                href="https://www.youtube.com/@sastranidhi"
+                href="https://www.youtube.com/@ShastraNidhiresearch"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Śāstra Nidhi on YouTube"

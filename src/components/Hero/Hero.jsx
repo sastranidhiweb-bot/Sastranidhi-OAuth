@@ -21,8 +21,6 @@ export default function Hero() {
         </p>
       </div>
       <div className="gopuram-arch" />
-      {/* the sage on both sides, the left one mirrored, framing the heading */}
-      <img className="hero-vyasa hero-vyasa-mirror" src="/assets/vyasa-gold.png" alt="" aria-hidden="true" />
       <img className="hero-vyasa" src="/assets/vyasa-gold.png" alt="" aria-hidden="true" />
       <div className="hero-curve" />
     </section>
