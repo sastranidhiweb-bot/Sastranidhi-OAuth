@@ -18,7 +18,7 @@ export function PageHero({ title, lede }) {
           {lede && <p className="lede">{lede}</p>}
         </div>
       </div>
-      {/* same as the home hero: the sage on both sides, the left one mirrored */}
+      {/* the sage on both sides, the left one mirrored (the home hero has only the right one) */}
       <img className="hero-vyasa hero-vyasa-mirror" src="/assets/vyasa-gold.png" alt="" aria-hidden="true" />
       <img className="hero-vyasa" src="/assets/vyasa-gold.png" alt="" aria-hidden="true" />
       <div className="hero-curve" />
