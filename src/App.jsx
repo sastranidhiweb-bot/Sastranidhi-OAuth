@@ -17,6 +17,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
 import TermsOfUsePage from './pages/TermsOfUsePage.jsx';
 import AccessibilityPage from './pages/AccessibilityPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import InternshipPage from './pages/InternshipPage.jsx';
 // import LaunchRegistrationPage from './pages/LaunchRegistrationPage.jsx';
 import SupportPage from './pages/SupportPage.jsx';
@@ -148,6 +149,7 @@ function AppRoutes() {
         <Route path="/collaborate" element={<CollaboratePage />} />
         <Route path="/collaborate/apply" element={<CollaborateApplyPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/admin" element={<AdminPage />} />
         {/* Articles, topics and videos (content in src/content/) */}
         <Route path="/articles" element={<ArticlesPage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />

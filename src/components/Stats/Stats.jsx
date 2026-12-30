@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { stats } from '../../data/siteData.js';
+import { getMetrics } from '../../services/metrics.js';
 import '../../styles/stats.css';
 
 // Single-colour line icons (stroke = currentColor) for the stat bubbles,
@@ -43,29 +44,24 @@ const STAT_ICONS = {
   ),
 };
 
-function parseStatValue(value) {
-  const match = value.match(/^([\d,]+)(.*)$/);
-  if (!match) return { target: 0, suffix: value };
-  const target = parseInt(match[1].replace(/,/g, ''), 10);
-  const suffix = match[2] || '';
-  return { target, suffix };
-}
-
 function AnimatedNumber({ value, start }) {
-  const { target, suffix } = parseStatValue(value);
+  const target = value;
   const [current, setCurrent] = useState(0);
   const rafRef = useRef(null);
+  const currentRef = useRef(0);
 
   useEffect(() => {
     if (!start) return;
 
     const duration = 1600;
     const startTime = performance.now();
+    const from = currentRef.current;
 
     const step = (now) => {
       const progress = Math.min((now - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setCurrent(Math.round(target * eased));
+      currentRef.current = Math.round(from + (target - from) * eased);
+      setCurrent(currentRef.current);
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(step);
       }
@@ -80,7 +76,6 @@ function AnimatedNumber({ value, start }) {
   return (
     <>
       {current.toLocaleString('en-IN')}
-      {suffix}
     </>
   );
 }
@@ -88,6 +83,34 @@ function AnimatedNumber({ value, start }) {
 export default function Stats() {
   const gridRef = useRef(null);
   const [started, setStarted] = useState(false);
+  const [values, setValues] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let timer;
+    let requestId = 0;
+    const refresh = async () => {
+      clearTimeout(timer);
+      const currentRequest = ++requestId;
+      try {
+        const result = await getMetrics();
+        if (active && currentRequest === requestId) { setValues(result); setError(false); }
+      } catch (err) {
+        console.error('Unable to load website statistics:', err);
+        if (active && currentRequest === requestId) setError(true);
+      } finally {
+        if (active && currentRequest === requestId) timer = setTimeout(refresh, 10000);
+      }
+    };
+    window.addEventListener('sastranidhi:metrics-updated', refresh);
+    refresh();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener('sastranidhi:metrics-updated', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -133,12 +156,13 @@ export default function Stats() {
               <svg viewBox="0 0 24 24">{STAT_ICONS[stat.icon]}</svg>
             </div>
             <div className="num">
-              <AnimatedNumber value={stat.value} start={started} />
+              {values?.[stat.key] != null ? <AnimatedNumber value={values[stat.key]} start={started} /> : '—'}
             </div>
             <div className="lbl">{stat.label}</div>
           </div>
         ))}
       </div>
+      {error && <p className="stats-error" role="status">Statistics temporarily unavailable.</p>}
     </div>
   );
 }

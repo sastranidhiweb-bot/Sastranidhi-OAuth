@@ -12,6 +12,7 @@ div.stats-band {
   padding: 12px 0;
   background: var(--sn-gradient);
 }
+.stats-error { position:relative; z-index:1; margin:8px 0 0; text-align:center; color:#fff; font-size:12px; }
 
 .stats-band::before {
   content: "";

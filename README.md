@@ -20,6 +20,47 @@ npm run build
 npm run preview
 ```
 
+## Administration
+
+The `/admin` dashboard uses the existing SSO session. It is available to
+active accounts with both `users.manage` and `roles.manage` global
+permissions (the seeded `SUPER_ADMIN` role has both). Application-scoped
+roles do not grant portal administration. Administrators can search and
+page through members, edit names and phone numbers, and assign or remove
+global or application-scoped roles. Email and username remain read-only.
+The backend's `FRONTEND_BASE_URL` must match the portal origin for changes
+to be accepted, and its CORS configuration must allow that origin.
+
+## Website statistics
+
+The website-hit counter starts at zero when the new backend is deployed.
+Each page load on Śāstra Nidhi, Svādhyāya, Viśleṣaka or Paripraśna sends
+one event; navigating between pages within an already-loaded SPA does not.
+Pravacana is hosted externally, so only clicks on its platform card are
+counted, not direct visits. The homepage refreshes totals every 10 seconds.
+Users are counted directly from the backend's `users` collection. Śāstras,
+Courses and Publications are the active rows in Svādhyāya's `Books`, `Courses`
+and `Publications` tables, served by its `GET /api/stats` and read by the
+backend (`SVADHYAYA_STATS_URL`).
+
+Deploy the Svādhyāya backend, this backend and all four frontend builds to
+activate tracking and totals. The
+child apps load `https://auth.sastranidhi.org/metrics/tracker.js`; update
+that URL in those apps if the backend uses another public origin. The main
+website uses `VITE_METRICS_BASE_URL`, falling back to `VITE_API_BASE_URL`,
+and its origin must be allowed by backend/deployment CORS. Only the production
+hostnames listed in the backend's metrics route report visits. Page-load
+counts are approximate: refreshes and bots can count, while blockers,
+network failures, rate limits and script-disabled browsers can miss events.
+
+For explicitly approved local administration against production, start
+`npm run dev:production-portal` in the backend, then set both frontend
+process environment variables `VITE_API_BASE_URL` and `VITE_METRICS_BASE_URL`
+to `http://localhost:44041` before starting Vite on port 5173. This
+loopback-only service uses the production MongoDB configuration: local
+sign-ins, admin edits, and page refreshes affect real production data.
+It uses a separate localhost session cookie. Stop it after testing.
+
 ## Project structure
 
 ```

@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { METRICS_BASE_URL } from '../services/metrics.js';
+
+function recordPravacanaClick(href) {
+  const production = ['sastranidhi.org', 'www.sastranidhi.org'].includes(window.location.hostname);
+  const local = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port === '5173';
+  if (new URL(href, window.location.href).hostname !== 'pravacana.onslate.in' || (!production && !local)) return;
+  fetch(`${METRICS_BASE_URL}/metrics/hit`, {
+    method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+    body: new URLSearchParams({ event: 'pravacana' }),
+  }).then(() => window.dispatchEvent(new Event('sastranidhi:metrics-updated')))
+    .catch((error) => console.error('Unable to record Pravacana click:', error));
+}
 
 export default function PlatformCard({
   icon,
@@ -44,7 +56,8 @@ export default function PlatformCard({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => setOpening(true)}
+              onClick={() => { setOpening(true); recordPravacanaClick(href); }}
+              onAuxClick={(event) => { if (event.button === 1) recordPravacanaClick(href); }}
             >
               {opening ? 'Opening…' : shortLabel || icon}
               <span className="pill-arrow" aria-hidden="true">↗</span>

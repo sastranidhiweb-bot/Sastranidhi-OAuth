@@ -30,6 +30,7 @@ const sections = [
       {
         list: [
           'Standard server logs (IP address, browser type, pages visited, time of visit), used for security and to understand how the site is used.',
+          'Aggregate page-load counts for Śāstra Nidhi and its participating platforms, and clicks to Pravacana. The counter stores totals by platform, not individual visitor profiles.',
           'Cookies or similar technologies, only where strictly necessary for the site to function.',
         ],
       },

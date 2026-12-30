@@ -46,14 +46,14 @@ export class ApiError extends Error {
  *    { error, error_description } shape (see errorHandler.js on the
  *    backend) so every caller gets a consistent, readable error
  */
-export async function apiFetch(path, { method = 'GET', body, form = false, headers = {} } = {}) {
+export async function apiFetch(path, { method = 'GET', body, form = false, headers = {}, credentials = 'include' } = {}) {
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
 
   let response;
   try {
     response = await fetch(url, {
       method,
-      credentials: 'include', // send + store the SSO session cookie
+      credentials,
       headers: {
         ...(body && !form ? { 'Content-Type': 'application/json' } : {}),
         ...headers,

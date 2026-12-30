@@ -68,11 +68,11 @@ export const initiatives = [
 
 export const stats = [
   // `icon` names a line icon in Stats.jsx (STAT_ICONS)
-  { icon: 'globe', value: '250,000+', label: 'Website Hits' },
-  { icon: 'users', value: '10,000+', label: 'Users' },
-  { icon: 'scroll', value: '500+', label: 'Śāstras' },
-  { icon: 'cap', value: '3+', label: 'Courses' },
-  { icon: 'books', value: '1', label: 'Publications' },
+  { icon: 'globe', key: 'hits', label: 'Website Hits' },
+  { icon: 'users', key: 'users', label: 'Users' },
+  { icon: 'scroll', key: 'sastras', label: 'Śāstras' },
+  { icon: 'cap', key: 'courses', label: 'Courses' },
+  { icon: 'books', key: 'publications', label: 'Publications' },
 ];
 
 export const courses = [

@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { apiGet } from '../../services/api.js';
 
 // "test champa" -> "Test Champa"; the rest of each word is left alone so
 // names like "McDonald" survive.
@@ -21,6 +22,7 @@ export const fullName = (user) =>
 
 const ITEM_ICONS = {
   profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0',
+  admin: 'M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3ZM9 12l2 2 4-4',
   launch: 'M4 6h16v14H4V6Zm0 5h16M8 3v5m8-5v5',
   logout: 'M10 4H5v16h5m5-12 4 4-4 4m4-4H9',
 };
@@ -69,11 +71,21 @@ export function UserAvatar({ user, className = '' }) {
 export default function UserMenu({ user, onOpen }) {
   const { logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [adminAccess, setAdminAccess] = useState(false);
   // A short "your profile is here" bubble, once per browser session
   const [showHint, setShowHint] = useState(() => !hintAlreadySeen());
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const panelId = useId();
+
+  useEffect(() => {
+    let active = true;
+    setAdminAccess(false);
+    apiGet('/portal-admin/access')
+      .then(() => { if (active) setAdminAccess(true); })
+      .catch(() => { if (active) setAdminAccess(false); });
+    return () => { active = false; };
+  }, [user.id]);
 
   useEffect(() => {
     if (!showHint) return undefined;
@@ -148,6 +160,12 @@ export default function UserMenu({ user, onOpen }) {
           <ItemIcon name="profile" />
           My Profile
         </Link>
+        {adminAccess && (
+          <Link to="/admin" className="sb-user-item" onClick={() => setOpen(false)}>
+            <ItemIcon name="admin" />
+            Admin dashboard
+          </Link>
+        )}
         <Link to="/launch-registration" className="sb-user-item" onClick={() => setOpen(false)}>
           <ItemIcon name="launch" />
           Launch Registration
