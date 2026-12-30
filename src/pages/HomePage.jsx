@@ -4,7 +4,7 @@ import Initiatives from '../components/Initiatives/Initiatives.jsx';
 import Stats from '../components/Stats/Stats.jsx';
 import Discover from '../components/Discover/Discover.jsx';
 import KnowledgeHub from '../components/Content/KnowledgeHub.jsx';
-import LaunchPopup from '../components/LaunchPopup/LaunchPopup.jsx';
+// import LaunchPopup from '../components/LaunchPopup/LaunchPopup.jsx';
 import About from '../components/About/About.jsx';
 import Courses from '../components/Courses/Courses.jsx';
 import Research from '../components/Research/Research.jsx';
@@ -36,7 +36,7 @@ export default function HomePage() {
           {/* <Contact /> */}
         </main>
         <Footer />
-        <LaunchPopup />
+        {/* <LaunchPopup /> */}
         <div className="whatsapp-float">
           <span className="wa-tooltip">Follow us on WhatsApp</span>
           <a
