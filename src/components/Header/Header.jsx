@@ -243,8 +243,7 @@ export default function Header() {
                 <img src="/assets/pivotra-logo.png" alt="" />
               </a>
             </div>
-            {/* launch registration badge (styled as .sb-internship); phones get
-                the short label so it fits beside Log in / Sign up */}
+            {/* launch registration badge — commented out for now
             <Link
               to="/launch-registration"
               className="sb-internship"
@@ -253,6 +252,7 @@ export default function Header() {
               <span className="sb-reg-full">Register for Sastra Nidhi Launch Event</span>
               <span className="sb-reg-short">Launch Event</span>
             </Link>
+            */}
             <div className="sb-auth">
               {/* Nothing until the session check answers, so a signed-in visitor
                   doesn't see Login flash up on every page load */}
