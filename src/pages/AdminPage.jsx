@@ -11,6 +11,39 @@ import '../styles/admin.css';
 const PAGE_SIZE = 12;
 const displayRole = (name) => name.replace(/_/g, ' ');
 
+function Donations() {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setData(null);
+    setError('');
+    apiGet(`/portal-admin/donations?page=${page}`)
+      .then(result => { if (active) setData(result); })
+      .catch(err => { if (active) setError(err.message); });
+    return () => { active = false; };
+  }, [page]);
+  return <section className="admin-directory" aria-labelledby="admin-donations-title">
+    <div className="admin-section-heading"><h2 id="admin-donations-title">Donation payments</h2></div>
+    {error && <p className="admin-alert error" role="alert">{error}</p>}
+    {!data && !error && <p>Loading donations…</p>}
+    {data && <>
+      <div className="admin-table-scroll"><table className="admin-table">
+        <thead><tr><th>DATE</th><th>DONOR</th><th>ORDER</th><th>CAUSE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+        <tbody>{data.donations.map(d => <tr key={d._id}><td>{new Date(d.createdAt).toLocaleString()}</td>
+          <td>{d.donorName}<br />{d.donorEmail}</td><td>{d.orderId}</td><td>{d.purpose}</td>
+          <td>{d.currency} {(d.amountPaise / 100).toFixed(2)}</td><td>{d.status}</td></tr>)}</tbody>
+      </table></div>
+      {data.donations.length === 0 && <p>No donations found.</p>}
+      <div className="admin-pagination"><span>Page {page}</span><div>
+        <button type="button" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous</button>
+        <button type="button" disabled={!data.hasMore} onClick={() => setPage(p => p + 1)}>Next</button>
+      </div></div>
+    </>}
+  </section>;
+}
+
 function StatisticsOverview() {
   const [values, setValues] = useState(null);
   const [error, setError] = useState('');
@@ -180,6 +213,7 @@ function Dashboard() {
           <div className="admin-hero-mark" aria-hidden="true">✦</div>
         </div>
         <StatisticsOverview />
+        <Donations />
         <div className="admin-intro"><div><span className="admin-eyebrow">COMMUNITY MANAGEMENT</span><h2>All members</h2><p>Find a member to update their details or manage their access.</p></div>
           {data && <div className="admin-count"><strong>{data.total.toLocaleString('en-IN')}</strong><span>{query ? 'SEARCH RESULTS' : 'TOTAL MEMBERS'}</span></div>}
         </div>

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useModal } from '../../context/ModalContext.jsx';
 import { PopupDecor, PopupEmblem, trackSpotlight } from '../LaunchPopup/PopupDecor.jsx';
 import FormPrivacyNote from '../FormPrivacyNote/FormPrivacyNote.jsx';
-import { FORM_ENDPOINT } from '../../utils/formEndpoint.js';
+import { apiPost } from '../../services/api.js';
 import '../../styles/donate-modal.css';
 
 // "Support Sastra Nidhi" popup, opened from the header, footer and donate
 // band. Same family as the launch and Login / Sign up popups (PopupDecor),
 // but warmer and grander — saffron light, falling flowers, a thicker gold
 // border — so it stands apart. Uses the same logo + lotus emblem as Login.
-// For now it sends the donation details to FormSubmit, with the field names
-// that inbox has always received; payment will move to Razorpay.
 // Rendered once, in App.jsx.
 
 // "Others" lets the donor write their own cause (sent as "Others: <their text>")
@@ -217,12 +216,12 @@ function CauseSelect({ value, onChange, invalid }) {
 }
 
 function DonateCard({ close }) {
+  const navigate = useNavigate();
   const [area, setArea] = useState('');
   const [otherCause, setOtherCause] = useState('');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
   const [missingCause, setMissingCause] = useState(false);
-  const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const otherRef = useRef(null);
 
@@ -255,18 +254,45 @@ function DonateCard({ close }) {
     setSubmitting(true);
     setError('');
 
+    const form = new FormData(event.currentTarget);
+    let orderId = '';
+    const result = (status) => {
+      close();
+      navigate('/donation/result', { state: { status, orderId } });
+    };
     try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(event.currentTarget),
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Payment service could not be loaded'));
+          document.head.appendChild(script);
+        });
+      }
+      if (!window.Razorpay) throw new Error('Payment service could not be loaded');
+      const order = await apiPost('/donations/orders', {
+        name: form.get('name'), email: form.get('email'), amount: Number(amount), purpose,
       });
-
-      if (!response.ok) throw new Error('Donation form submission failed');
-      setSent(true);
-    } catch {
-      setError('Unable to send right now. Please try again.');
-    } finally {
+      orderId = order.orderId;
+      const checkout = new window.Razorpay({
+        key: order.keyId, order_id: orderId, amount: order.amount, currency: order.currency,
+        name: 'Śāstra Nidhi', description: purpose,
+        prefill: { name: form.get('name'), email: form.get('email') },
+        modal: { ondismiss: () => setSubmitting(false) },
+        handler: async (payment) => {
+          try {
+            const verified = await apiPost('/donations/verify', payment);
+            result(verified.status === 'paid' ? 'paid' : 'pending');
+          } catch {
+            result('pending');
+          }
+        },
+      });
+      checkout.on('payment.failed', () => { checkout.close(); result('failed'); });
+      checkout.open();
+    } catch (err) {
+      setError(err.message || 'Unable to start checkout. Please try again.');
       setSubmitting(false);
     }
   };
@@ -286,29 +312,12 @@ function DonateCard({ close }) {
         <span />
       </div>
 
-      {sent ? (
-        <div className="dm-thanks" role="status">
-          <div className="dm-thanks-mark" aria-hidden="true">✓</div>
-          <h3>Dhanyavādaḥ — thank you</h3>
-          <p>
-            Your donation details have reached us. Our team will write to you
-            shortly to complete your gift to Śāstra Nidhi.
-          </p>
-          <button type="button" className="dm-done" onClick={close}>
-            Close
-          </button>
-        </div>
-      ) : (
         <>
           <p className="dm-lede">
             Help us research, digitise, teach and publish the śāstras for generations to come.
           </p>
 
           <form className="dm-form" onSubmit={handleSubmit}>
-            <input type="hidden" name="_subject" value="New Sastra Nidhi Donation / Support Enquiry" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_template" value="table" />
-
             <div className="dm-section">
               <div id="dm-cause-label" className="dm-label">Support a cause</div>
               <CauseSelect value={area} onChange={chooseArea} invalid={missingCause} />
@@ -352,6 +361,8 @@ function DonateCard({ close }) {
                     type="number"
                     name="amount"
                     min="1"
+                    max="10000000"
+                    required
                     inputMode="numeric"
                     placeholder="Or enter your own amount"
                     aria-label="Donation amount in rupees"
@@ -383,22 +394,21 @@ function DonateCard({ close }) {
                 <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
               </svg>
               <span>
-                {submitting ? 'Sending…' : amount ? `Donate ${formatINR(Number(amount))}` : 'Donate'}
+                {submitting ? 'Opening checkout…' : amount ? `Donate ${formatINR(Number(amount))}` : 'Donate'}
               </span>
             </button>
 
-            <FormPrivacyNote />
+            <FormPrivacyNote services="Razorpay, a third-party payment service" />
 
             <p className="dm-assure">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
                 <path d="M9 12l2 2 4-4" />
               </svg>
-              Our team will contact you by email after the donation is successful.
+              Payments are processed securely by Razorpay.
             </p>
           </form>
         </>
-      )}
     </div>
   );
 }
